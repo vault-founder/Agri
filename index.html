@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPal - Agricultural Support Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #4caf50;
+            --primary-dark: #388e3c;
+            --primary-light: #80e27e;
+            --accent-color: #00e5ff;
+            --text-color: #2d3436;
+            --bg-color: #f8faf7;
+            --card-bg: #ffffff;
+            --card-shadow: rgba(0, 0, 0, 0.1);
+            --footer-color: #666;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --primary-color: #4caf50;
+                --primary-dark: #66bb6a;
+                --primary-light: #80e27e;
+                --accent-color: #00e5ff;
+                --text-color: #f0f0f0;
+                --bg-color: #121212;
+                --card-bg: #1e1e1e;
+                --card-shadow: rgba(0, 0, 0, 0.3);
+                --footer-color: #aaa;
+            }
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 10px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(76, 175, 80, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 229, 255, 0.05) 0%, transparent 20%);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(76, 175, 80, 0.03) 50%, transparent 100%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1000px;
+            width: 100%;
+            height: 100%;
+            max-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            gap: 10px;
+        }
+
+        .logo-container {
+            width: clamp(100px, 12vh, 120px);
+            height: clamp(100px, 12vh, 120px);
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 2px 10px var(--card-shadow);
+            background-color: var(--card-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px var(--card-shadow);
+        }
+
+        .logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 4vw, 2.5rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 5px 0;
+        }
+
+        .tagline {
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            color: var(--text-color);
+            margin: 5px 0;
+            max-width: 600px;
+            line-height: 1.4;
+            opacity: 0.9;
+        }
+
+        .activate-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: clamp(10px, 2vw, 12px) clamp(20px, 4vw, 30px);
+            font-size: clamp(1rem, 2vw, 1.2rem);
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 5px 0;
+        }
+
+        .activate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-icon {
+            font-size: clamp(1.2rem, 2.5vw, 1.4rem);
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+            margin: 5px 0;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .feature {
+            padding: 10px 5px;
+            border-radius: 12px;
+            background-color: var(--card-bg);
+            box-shadow: 0 3px 10px var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        .feature:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px var(--card-shadow);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            height: 40px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--primary-color);
+            font-size: 0.9rem;
+        }
+
+        .feature-desc {
+            font-size: 0.7rem;
+            color: var(--text-color);
+            line-height: 1.3;
+            opacity: 0.8;
+        }
+
+        .language-info {
+            font-size: 0.8rem;
+            color: var(--text-color);
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(0, 229, 255, 0.1));
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+            margin: 5px 0;
+        }
+
+        footer {
+            font-size: 0.8rem;
+            color: var(--footer-color);
+            opacity: 0.8;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 5px 0;
+        }
+
+        .footer-icon {
+            color: var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .bp-webchat-widget {
+            z-index: 1000;
+        }
+
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(76, 175, 80, 0.03);
+            animation: float 15s infinite linear;
+        }
+
+        .floating-element:nth-child(1) { width: 60px; height: 60px; top: 10%; left: 5%; animation-duration: 20s; }
+        .floating-element:nth-child(2) { width: 80px; height: 80px; top: 70%; left: 80%; animation-duration: 25s; }
+        .floating-element:nth-child(3) { width: 50px; height: 50px; top: 20%; left: 85%; animation-duration: 15s; }
+        .floating-element:nth-child(4) { width: 70px; height: 70px; top: 80%; left: 10%; animation-duration: 30s; }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(20px, -30px) rotate(120deg); }
+            66% { transform: translate(-15px, 15px) rotate(240deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        @media (max-height: 600px) {
+            .logo-container {
+                width: clamp(80px, 10vh, 100px);
+                height: clamp(80px, 10vh, 100px);
+            }
+
+            h1 {
+                font-size: clamp(1.5rem, 3.5vw, 2rem);
+                margin: 3px 0;
+            }
+
+            .tagline {
+                font-size: clamp(0.7rem, 1.8vw, 0.9rem);
+                margin: 3px 0;
+            }
+
+            .activate-btn {
+                padding: clamp(8px, 1.5vw, 10px) clamp(15px, 3vw, 20px);
+                font-size: clamp(0.9rem, 1.8vw, 1rem);
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+                margin: 3px 0;
+            }
+
+            .feature {
+                padding: 8px 4px;
+            }
+
+            .feature-icon {
+                font-size: 1.2rem;
+                height: 30px;
+                width: 30px;
+            }
+
+            .feature-title {
+                font-size: 0.8rem;
+                margin-bottom: 3px;
+            }
+
+            .feature-desc {
+                font-size: 0.65rem;
+            }
+
+            .language-info {
+                font-size: 0.7rem;
+                padding: 6px 12px;
+                margin: 3px 0;
+            }
+
+            footer {
+                font-size: 0.7rem;
+                margin: 3px 0;
+            }
+        }
+
+        @media (max-height: 450px) {
+            .logo-container {
+                width: clamp(60px, 8vh, 80px);
+                height: clamp(60px, 8vh, 80px);
+            }
+
+            h1 {
+                font-size: clamp(1.2rem, 3vw, 1.5rem);
+                margin: 2px 0;
+            }
+
+            .tagline {
+                display: none;
+            }
+
+            .language-info {
+                display: none;
+            }
+
+            .features {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .feature {
+                padding: 6px 3px;
+            }
+
+            .feature-icon {
+                font-size: 1rem;
+                height: 25px;
+                width: 25px;
+            }
+
+            .feature-title {
+                font-size: 0.7rem;
+            }
+
+            .feature-desc {
+                font-size: 0.6rem;
+            }
+
+            footer {
+                font-size: 0.6rem;
+                margin: 2px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <div class="container">
+        <div>
+            <div class="logo-container">
+                <img src="https://25rg5f94p6.ucarecd.net/c82fadad-1e9a-46c5-a323-692f182a30ef/-/preview/612x408/" alt="AgriPal Logo" class="logo">
+            </div>
+            <h1>AgriPal</h1>
+            <p class="tagline">
+                Your multilingual agricultural companion for Africa. Get expert farming advice, 
+                market information, and climate insights in your local language.
+            </p>
+        </div>
+        
+        <div>
+            <button class="activate-btn" onclick="window.botpressWebChat.open()">
+                <span class="btn-icon">🌱</span>
+                Activate AgriPal
+            </button>
+            
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🌍</div>
+                    <div class="feature-title">Multilingual</div>
+                    <div class="feature-desc">Available in African languages</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🌾</div>
+                    <div class="feature-title">Crop Advice</div>
+                    <div class="feature-desc">Expert guidance for your crops</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">💰</div>
+                    <div class="feature-title">Market Info</div>
+                    <div class="feature-desc">Pricing and market trends</div>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">🌤️</div>
+                    <div class="feature-title">Weather Alerts</div>
+                    <div class="feature-desc">Climate information</div>
+                </div>
+            </div>
+            
+            <div class="language-info">
+                Available in English, French, Swahili, Hausa, Yoruba, and more
+            </div>
+        </div>
+        
+        <footer>
+            <span>designed by S.A.G frequency locked</span>
+            <span class="footer-icon">💚</span>
+            <span class="footer-icon">⚡</span>
+        </footer>
+    </div>
+
+    <script src="https://cdn.botpress.cloud/webchat/v3.3/inject.js" defer></script>
+    <script src="https://files.bpcontent.cloud/2025/10/10/05/20251010050054-C1JLPFMX.js" defer></script>
+</body>
+</html>
